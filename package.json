@@ -1,0 +1,21 @@
+{
+  "name": "custom-coffee-hpp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kalkulator HPP Custom Coffee (offline, Android)",
+  "scripts": {
+    "build": "esbuild src/native.js --bundle --format=iife --minify --outfile=www/native.js",
+    "sync": "npm run build && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/share": "^8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
+    "esbuild": "^0.25.0"
+  }
+}

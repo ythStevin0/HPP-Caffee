@@ -1,0 +1,8 @@
+{
+  "appId": "com.customcoffee.hpp",
+  "appName": "HPP Custom Coffee",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

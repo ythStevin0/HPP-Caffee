@@ -1,0 +1,67 @@
+name: Rilis APK Android (HPP Custom Coffee)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Tag rilis (contoh: v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release-apk:
+    name: Build dan publikasikan APK ke GitHub Releases
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Pasang dependensi dan sinkronkan proyek Android
+        run: |
+          npm ci
+          npm run sync
+
+      - name: Build APK rilis
+        working-directory: android
+        run: |
+          ./gradlew assembleRelease \
+            -PhppVersionCode="${{ github.run_number }}" \
+            -PhppVersionName="${TAG#v}"
+          cp app/build/outputs/apk/release/app-release.apk "app/build/outputs/apk/release/hpp-custom-coffee-${TAG}.apk"
+
+      - name: Simpan APK sebagai artefak
+        uses: actions/upload-artifact@v4
+        with:
+          name: hpp-custom-coffee-apk
+          path: android/app/build/outputs/apk/release/hpp-custom-coffee-*.apk
+
+      - name: Publikasikan APK ke GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: HPP Custom Coffee ${{ env.TAG }}
+          generate_release_notes: true
+          files: |
+            android/app/build/outputs/apk/release/hpp-custom-coffee-${{ env.TAG }}.apk

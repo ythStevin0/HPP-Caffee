@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HPP Custom Coffee</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F6F1EB;color:#2A1D15;line-height:1.35;font-size:16px}
+body.lock{overflow:hidden}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit;font-size:16px;min-height:48px;padding:8px 10px;border:1px solid #C9B8A8;border-radius:12px;color:#2A1D15;background:#fff;width:100%;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:3px solid #B8672F;outline-offset:1px}
+[hidden]{display:none !important}
+
+header{background:#3B2A20;color:#fff;padding:10px 14px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header h1{margin:0;font-size:18px}
+#gear{position:relative;width:44px;height:44px;border-radius:50%;border:1px solid #8A6A55;background:transparent;color:#fff;font-size:20px;line-height:1}
+#dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#F0A35E;display:none}
+#dot.on{display:block}
+.tabs{width:100%;display:flex;gap:6px;padding:10px 0 12px}
+.tabs button{flex:1;min-height:48px;border:1px solid #8A6A55;border-radius:12px;background:transparent;color:#fff;font-weight:700}
+.tabs button[aria-selected="true"]{background:#fff;color:#3B2A20}
+.hd{max-width:640px;margin:0 auto;width:100%}
+header{padding-left:max(14px,calc((100% - 640px)/2));padding-right:max(14px,calc((100% - 640px)/2))}
+
+main{max-width:640px;margin:0 auto;padding:12px 12px 110px}
+.card{background:#fff;border:1px solid #E2D5C8;border-radius:16px;padding:14px;margin:0 0 12px}
+.card h2{margin:0 0 10px;font-size:16px}
+.lbl{display:block;font-size:14px;font-weight:600;color:#4A382C;margin-bottom:6px}
+.big{display:flex;align-items:center;gap:10px}
+.big input{font-size:30px;font-weight:800;min-height:60px}
+.big span{font-size:20px;font-weight:700;color:#7A3E1D}
+.sm{display:block;font-size:13px;color:#5E4B3F;margin-top:4px}
+.chip{background:#FFF1D6;border:1px solid #B8741A;color:#6B3F00;border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px;font-weight:600}
+.chip:empty{display:none}
+
+.seg{display:flex;gap:6px;margin-top:12px}
+.seg button{flex:1;min-height:48px;padding:0 8px;border-radius:12px;border:1px solid #9B7B63;background:#fff;color:#4A382C;font-weight:600}
+.seg button[aria-pressed="true"]{background:#7A3E1D;border-color:#7A3E1D;color:#fff}
+.seg.first{margin-top:0}
+
+.btn{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid #7A3E1D;background:#fff;color:#7A3E1D;font-weight:700}
+.btn.main{background:#7A3E1D;color:#fff}
+.btn.del{border-color:#B3261E;color:#B3261E}
+.btn.add{width:100%;border-style:dashed;margin-top:8px}
+.x{width:44px;min-height:48px;padding:0;border-radius:12px;border:1px solid #D9C9BA;background:#fff;color:#B3261E;font-size:18px}
+.rowbtn{width:100%;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px;margin:0 0 12px;background:#fff;border:1px solid #E2D5C8;border-radius:16px;color:#2A1D15;font-weight:700;text-align:left}
+.rowbtn .v{margin-left:auto;font-weight:600;font-size:14px;color:#7A3E1D}
+.note{background:#FFFBEA;border-color:#E8D9A8}
+.nt{white-space:pre-wrap;font-size:15px;line-height:1.55;word-break:break-word}
+.rowbtn::after{content:"";width:8px;height:8px;border-right:2px solid #7A3E1D;border-top:2px solid #7A3E1D;transform:rotate(45deg);flex-shrink:0}
+
+.bh,.br{display:grid;grid-template-columns:minmax(0,1fr) 98px 56px 44px;gap:6px;align-items:center}
+.bh{font-size:12px;font-weight:600;color:#5E4B3F;margin-bottom:4px}
+.br{margin-bottom:8px}
+.br input{padding:8px}
+
+.stp{display:grid;grid-template-columns:52px 1fr 52px;gap:8px}
+.stp button{min-height:52px;border-radius:12px;border:1px solid #7A3E1D;background:#fff;color:#7A3E1D;font-size:24px;font-weight:700}
+.stp input{text-align:center;font-size:22px;font-weight:800;min-height:52px}
+.pk{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid #EADFD3;font-size:16px}
+.pk b{font-size:18px}
+.pks{margin-top:10px}
+
+.mi{width:100%;min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;margin:0 0 10px;background:#fff;border:1px solid #E2D5C8;border-radius:16px;color:#2A1D15;text-align:left}
+.mi .mt{display:flex;flex-direction:column}
+.mi .mt b{font-size:17px}
+.mi small{font-size:13px;color:#5E4B3F}
+.mi .mp{font-size:20px;font-weight:800;color:#7A3E1D}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#7A3E1D;color:#fff;padding:10px max(12px,calc((100% - 640px)/2)) max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center;box-shadow:0 -2px 10px rgba(0,0,0,.2)}
+.bar small{display:block;font-size:12px;color:#F6E3D3}
+.bar b{font-size:20px}
+.bar .btn{background:#fff;color:#7A3E1D;border-color:#fff;min-height:44px}
+
+#veil{position:fixed;inset:0;background:rgba(30,18,10,.55);z-index:29}
+.sheet{position:fixed;inset:0;z-index:30;background:#F6F1EB;overflow-y:auto;overscroll-behavior:contain}
+.sh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#3B2A20;color:#fff}
+.sh h2{margin:0;font-size:18px}
+.sh .btn{min-height:44px;background:#fff}
+.sb{padding:12px 12px 40px;max-width:640px;margin:0 auto}
+@media (min-width:700px){
+  .sheet{inset:24px 0 24px 0;margin:0 auto;width:600px;border-radius:18px;box-shadow:0 8px 40px rgba(0,0,0,.4)}
+  .sh{border-radius:18px 18px 0 0}
+  .sb{padding:16px 16px 32px}
+}
+
+.fld{margin:0 0 10px}
+.fld .fl{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:26px;margin-bottom:4px}
+.fld label{font-size:14px;font-weight:600;color:#4A382C}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sec{font-size:14px;font-weight:800;color:#7A3E1D;margin:18px 0 8px}
+.sec:first-child{margin-top:4px}
+.i{width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;border:1px solid #9B7B63;background:#fff;color:#7A3E1D;font-weight:700;font-size:14px;flex-shrink:0}
+.it{background:#fff;border:1px solid #E2D5C8;border-radius:14px;padding:12px;margin:0 0 10px}
+.it .top{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:end;margin-bottom:8px}
+.three{display:grid;grid-template-columns:1fr 1fr 84px;gap:8px}
+.rr{display:grid;grid-template-columns:1fr 84px 44px;gap:8px;align-items:center}
+.chk{display:flex;align-items:center;gap:8px;min-height:48px;font-size:15px}
+.chk label{display:flex;align-items:center;gap:10px}
+.chk input{width:24px;height:24px;min-height:24px}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.res div{background:#fff;border:1px solid #E2D5C8;border-radius:12px;padding:10px}
+.res small{display:block;font-size:12px;color:#5E4B3F}
+.res b{font-size:16px}
+.bar2{margin:0 0 12px}
+.bar2 .t{display:flex;justify-content:space-between;font-size:15px}
+.bar2 .tr{height:12px;background:#EADFD3;border-radius:6px;margin-top:4px;overflow:hidden}
+.bar2 .tr i{display:block;height:100%;background:#9B5A2F;width:0}
+.row2{display:flex;gap:8px}
+.row2>*{flex:1}
+#tip{position:fixed;left:12px;right:12px;bottom:84px;max-width:560px;margin:0 auto;background:#2A1D15;color:#fff;border-radius:12px;padding:14px 16px;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.35);z-index:40;display:none}
+#tip.on{display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>HPP Custom Coffee</h1>
+  <button id="gear" type="button" data-open="sh-set" aria-label="Pengaturan">&#9881;<span id="dot"></span></button>
+  <div class="tabs" role="tablist" aria-label="Bagian">
+    <button role="tab" id="t-roast" data-tab="roast" aria-selected="true">Sangrai</button>
+    <button role="tab" id="t-drink" data-tab="drink" aria-selected="false">Minuman</button>
+  </div>
+</header>
+<main>
+  <section id="roast" role="tabpanel" aria-labelledby="t-roast"></section>
+  <section id="drink" role="tabpanel" aria-labelledby="t-drink" hidden></section>
+</main>
+<div class="bar" id="bar">
+  <div><small>Modal / kg</small><b id="sHpp">—</b></div>
+  <div><small>Jual / kg</small><b id="sJual">—</b></div>
+  <button class="btn" type="button" data-open="sh-rinci">Rincian</button>
+</div>
+
+<div id="veil" hidden></div>
+<div class="sheet" id="sh-cost" role="dialog" aria-modal="true" aria-label="Biaya produksi" hidden><div class="sh"><h2>Biaya produksi</h2><button class="btn" data-close>Selesai</button></div><div class="sb" id="sb-cost"></div></div>
+<div class="sheet" id="sh-pack" role="dialog" aria-modal="true" aria-label="Ukuran kemasan" hidden><div class="sh"><h2>Ukuran kemasan</h2><button class="btn" data-close>Selesai</button></div><div class="sb" id="sb-pack"></div></div>
+<div class="sheet" id="sh-rinci" role="dialog" aria-modal="true" aria-label="Rincian" hidden><div class="sh"><h2>Rincian</h2><button class="btn" data-close>Selesai</button></div><div class="sb" id="sb-rinci"></div></div>
+<div class="sheet" id="sh-menu" role="dialog" aria-modal="true" aria-label="Resep menu" hidden><div class="sh"><h2>Resep</h2><button class="btn" data-close>Selesai</button></div><div class="sb" id="sb-menu"></div></div>
+<div class="sheet" id="sh-ing" role="dialog" aria-modal="true" aria-label="Harga bahan" hidden><div class="sh"><h2>Harga bahan</h2><button class="btn" data-close>Selesai</button></div><div class="sb" id="sb-ing"></div></div>
+<div class="sheet" id="sh-set" role="dialog" aria-modal="true" aria-label="Pengaturan" hidden><div class="sh"><h2>Pengaturan</h2><button class="btn" data-close>Selesai</button></div><div class="sb" id="sb-set"></div></div>
+<div id="tip" role="status"></div>
+
+<script src="native.js"></script>
+<script>
+/* ---------- hitung (murni) ---------- */
+function roundUp(x, step){ return step > 0 ? Math.ceil(x / step - 1e-9) * step : x; }
+function price(h, m, mode){
+  if (mode === 'margin') return m >= 100 ? NaN : h / (1 - m / 100);
+  return h * (1 + m / 100);
+}
+function roastCalc(r){
+  const sus = r.susut / 100;
+  if (!(r.target > 0) || !(sus >= 0 && sus < 1) || !(r.kap > 0) || !(r.gasIsi > 0)) return null;
+  const buy = r.target / (1 - sus);
+  const beans = r.beans.map(b => { const kg = buy * b.pct / 100; return { kg, cost: kg * b.kg }; });
+  const green = beans.reduce((a, b) => a + b.cost, 0);
+  const batches = Math.ceil(buy / r.kap - 1e-9);
+  const minutes = r.panas + batches * r.menit;
+  const hours = minutes / 60;
+  const gas = hours * r.gasPakai * (r.gasHarga / r.gasIsi);
+  const listrik = hours * r.kw * r.tarif;
+  const kerja = hours * r.orang * r.upah;
+  const overhead = r.overhead * r.target;
+  const total = green + r.ongkir + gas + listrik + kerja + overhead;
+  return { buy, beans, green, batches, minutes, gas, listrik, kerja, overhead, total, hppKg: total / r.target,
+           pctSum: r.beans.reduce((a, b) => a + b.pct, 0) };
+}
+
+/* ---------- data ---------- */
+const KEY = 'cc-hpp-v1';
+function def(){
+  return {
+    mode: 'markup', step: 500, dmargin: 40, lastBackup: 0,
+    roast: {
+      name: 'House Blend Signature', target: 10,
+      beans: [ { n: 'Gayo Grade 1', kg: 95000, pct: 60 }, { n: 'Toraja Kalosi', kg: 110000, pct: 40 } ],
+      ongkir: 150000, susut: 17,
+      kap: 5, menit: 20, panas: 30, gasHarga: 210000, gasIsi: 12, gasPakai: 0.8, kw: 1.5, tarif: 1700,
+      orang: 1, upah: 25000, overhead: 5000, margin: 40,
+      packs: [ { g: 100, k: 1500 }, { g: 200, k: 2000 }, { g: 250, k: 2500 }, { g: 500, k: 3500 } ]
+    },
+    ings: [
+      { id: 1, n: 'Kopi sangrai', harga: 200000, qty: 1000, unit: 'g', auto: false, link: true },
+      { id: 2, n: 'Susu UHT', harga: 20000, qty: 1000, unit: 'ml', auto: false },
+      { id: 3, n: 'Gula aren cair', harga: 40000, qty: 1000, unit: 'ml', auto: false },
+      { id: 4, n: 'Es batu', harga: 10000, qty: 10000, unit: 'g', auto: false },
+      { id: 5, n: 'Cup, tutup, sedotan', harga: 900, qty: 1, unit: 'pcs', auto: false }
+    ],
+    menus: [
+      { n: 'Es Kopi Susu', jual: '', rec: [ { i: 1, q: 18 }, { i: 2, q: 120 }, { i: 3, q: 25 }, { i: 4, q: 150 }, { i: 5, q: 1 } ] },
+      { n: 'Americano', jual: '', rec: [ { i: 1, q: 18 }, { i: 4, q: 150 }, { i: 5, q: 1 } ] },
+      { n: 'Cafe Latte', jual: '', rec: [ { i: 1, q: 18 }, { i: 2, q: 150 }, { i: 5, q: 1 } ] }
+    ]
+  };
+}
+function valid(o){ return o && o.roast && Array.isArray(o.roast.beans) && Array.isArray(o.roast.packs) && Array.isArray(o.ings) && Array.isArray(o.menus); }
+function load(){
+  try { const t = localStorage.getItem(KEY); if (t){ const o = JSON.parse(t); if (valid(o)) return o; } } catch(e){}
+  return def();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+let S = load();
+let R = null;
+let cur = 0;
+const NAT = (window.HPPNative && window.HPPNative.native) ? window.HPPNative : null;
+
+/* ---------- util ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const rp = n => isFinite(n) ? 'Rp' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '—';
+const num = (n, d = 2) => isFinite(n) ? n.toFixed(d).replace('.', ',') : '—';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const getP = p => p.split('.').reduce((o, k) => (o == null ? o : o[k]), S);
+const setP = (p, v) => { const ks = p.split('.'); const last = ks.pop(); ks.reduce((o, k) => o[k], S)[last] = v; };
+const out = (k, t) => { $$('[data-out="' + k + '"]').forEach(e => { e.textContent = t; }); };
+const NUM = 'type="number" inputmode="decimal" step="any" min="0"';
+const idOf = p => 'f-' + p.replace(/\./g, '-');
+const INFO = t => '<button type="button" class="i" data-tip="' + esc(t) + '" aria-label="Info">i</button>';
+const F = (label, path, tip = '', extra = '') =>
+  '<div class="fld"><div class="fl"><label for="' + idOf(path) + '">' + label + '</label>' + (tip ? INFO(tip) : '') + '</div><input id="' + idOf(path) + '" ' + NUM + ' data-path="' + path + '" ' + extra + '></div>';
+const TXT = (label, path) =>
+  '<div class="fld"><div class="fl"><label for="' + idOf(path) + '">' + label + '</label></div><input id="' + idOf(path) + '" data-path="' + path + '" data-str></div>';
+const NOTE = kind =>
+  '<div class="card note"><h2>Catatan</h2><div class="nt" id="note-' + kind + '"></div>' +
+  '<div class="row2" style="margin-top:12px"><button class="btn" data-act="copy" data-note="' + kind + '">Salin</button>' +
+  '<button class="btn main" data-act="wa" data-note="' + kind + '">Kirim WhatsApp</button></div></div>';
+const seg = (path, opts, num, first) =>
+  '<div class="seg' + (first ? ' first' : '') + '" data-seg="' + path + '"' + (num ? ' data-num' : '') + '>' +
+  opts.map(([v, t]) => '<button type="button" data-v="' + v + '" aria-pressed="false">' + t + '</button>').join('') + '</div>';
+const stepper = (path, aria, d = 5) =>
+  '<div class="stp"><button type="button" data-stp="' + path + '" data-d="-' + d + '" aria-label="Kurangi">−</button>' +
+  '<input ' + NUM + ' data-path="' + path + '" aria-label="' + aria + '">' +
+  '<button type="button" data-stp="' + path + '" data-d="' + d + '" aria-label="Tambah">+</button></div>';
+
+/* ---------- binding ---------- */
+const RERENDER = { ings: () => renderIngs() };
+function bind(root){
+  $$('[data-path]', root).forEach(el => {
+    const v = getP(el.dataset.path);
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = (v === undefined || v === null) ? '' : v;
+    const ev = (el.type === 'checkbox' || el.tagName === 'SELECT') ? 'change' : 'input';
+    el.addEventListener(ev, () => {
+      let val;
+      if (el.type === 'checkbox') val = el.checked;
+      else if (el.dataset.str !== undefined) val = el.value;
+      else if (el.dataset.opt !== undefined && el.value === '') val = '';
+      else { val = parseFloat(el.value); if (!isFinite(val)) val = 0; }
+      setP(el.dataset.path, val);
+      if (el.dataset.re) RERENDER[el.dataset.re]();
+      calc();
+    });
+  });
+}
+
+/* ---------- sangrai ---------- */
+function buildRoast(){
+  const r = S.roast;
+  $('#roast').innerHTML =
+    '<div class="card"><label class="lbl" for="f-roast-target">Mau sangrai berapa kg?</label>' +
+      '<div class="big"><input id="f-roast-target" ' + NUM + ' data-path="roast.target" aria-label="Target sangrai dalam kg"><span>kg</span></div>' +
+      '<span class="lbl" style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:6px">Susut sangrai (%), normalnya 16–18%' +
+        INFO('Berat biji berkurang saat disangrai. Hanya susut yang dihitung, tanpa batch gagal atau biji cacat.') + '</span>' +
+      stepper('roast.susut', 'Susut sangrai persen', 1) + '<div class="chip" id="warnSusut" role="status"></div></div>' +
+    '<div class="card"><h2>Biji</h2><div class="bh"><span>Nama</span><span>Rp / kg</span><span>%</span><span></span></div>' +
+      '<div id="beans"></div><button class="btn add" data-act="addBean">+ Biji</button><div class="chip" id="warnRoast" role="status"></div></div>' +
+    '<div class="card"><h2>Harga jual</h2><span class="lbl" data-out="lblm"></span>' + stepper('roast.margin', 'Persentase untung') +
+      '<div class="pks">' + r.packs.map((p, i) => '<div class="pk"><span><span data-out="p.g.' + i + '"></span> g</span><b data-out="p.j.' + i + '"></b></div>').join('') + '</div>' +
+      '<button class="btn add" data-open="sh-pack">Ubah ukuran kemasan</button></div>' +
+    '<button class="rowbtn" data-open="sh-cost"><span>Biaya produksi</span><span class="v">gas, listrik, tenaga</span></button>' + NOTE('roast');
+  $('#sb-cost').innerHTML =
+    '<div class="sec">Biji</div><div class="g2">' + F('Ongkir (Rp)', 'roast.ongkir', 'Ongkos kirim green bean per sekali order.') + '</div>' +
+    '<div class="sec">Mesin</div><div class="g2">' + F('Kapasitas (kg/batch)', 'roast.kap') + F('Lama batch (menit)', 'roast.menit') + F('Pemanasan (menit)', 'roast.panas') + '</div>' +
+    '<div class="sec">Gas & listrik</div><div class="g2">' + F('Tabung gas (Rp)', 'roast.gasHarga') + F('Isi tabung (kg)', 'roast.gasIsi') + F('Gas per jam (kg)', 'roast.gasPakai') +
+      F('Daya (kW)', 'roast.kw') + F('Listrik / kWh (Rp)', 'roast.tarif') + '</div>' +
+    '<div class="sec">Tenaga & overhead</div><div class="g2">' + F('Jumlah orang', 'roast.orang') + F('Upah / jam (Rp)', 'roast.upah') +
+      F('Overhead / kg (Rp)', 'roast.overhead', 'Sewa, penyusutan mesin, dan biaya tetap lain per kg.') + '</div>';
+  $('#sb-pack').innerHTML = r.packs.map((p, i) =>
+    '<div class="sec">Ukuran ' + (i + 1) + '</div><div class="g2">' + F('Isi (gram)', 'roast.packs.' + i + '.g') + F('Kemasan (Rp)', 'roast.packs.' + i + '.k') + '</div>').join('');
+  $('#sb-rinci').innerHTML =
+    '<div class="sec">Biaya</div>' +
+    [['green', 'Green bean + ongkir'], ['gas', 'Gas'], ['listrik', 'Listrik'], ['kerja', 'Tenaga kerja'], ['overhead', 'Overhead']].map(([k, t]) =>
+      '<div class="bar2"><div class="t"><span>' + t + '</span><b data-out="c.' + k + '"></b></div><div class="tr"><i data-bar="' + k + '"></i></div></div>').join('') +
+    '<span class="sm" data-out="c.info"></span>' +
+    '<div class="sec">Kebutuhan biji</div><div id="beanuse"></div>';
+  bind($('#roast')); bind($('#sb-cost')); bind($('#sb-pack'));
+  renderBeans();
+}
+function renderBeans(){
+  const b = S.roast.beans;
+  $('#beans').innerHTML = b.map((x, i) =>
+    '<div class="br"><input data-path="roast.beans.' + i + '.n" data-str aria-label="Nama biji">' +
+    '<input ' + NUM + ' data-path="roast.beans.' + i + '.kg" aria-label="Harga per kg">' +
+    '<input ' + NUM + ' data-path="roast.beans.' + i + '.pct" aria-label="Komposisi persen">' +
+    (b.length > 1 ? '<button class="x" data-act="delBean" data-i="' + i + '" aria-label="Hapus biji">✕</button>' : '<span></span>') + '</div>').join('');
+  $('#beanuse').innerHTML = b.map((x, i) => '<div class="bar2"><div class="t"><span data-out="bn.' + i + '"></span><b data-out="bu.' + i + '"></b></div></div>').join('');
+  bind($('#beans'));
+}
+
+/* ---------- minuman ---------- */
+function buildDrink(){
+  $('#drink').innerHTML =
+    '<div class="card"><span class="lbl" data-out="lblm"></span>' + stepper('dmargin', 'Persentase untung minuman') + '</div>' +
+    '<div id="menus"></div><button class="btn main add" data-act="addMenu">+ Menu</button>' +
+    '<div class="chip" id="warnDrink" role="status"></div>' +
+    '<button class="rowbtn" data-open="sh-ing" style="margin-top:14px"><span>Harga bahan</span><span class="v" data-out="a.ings"></span></button>' + NOTE('drink');
+  $('#sb-ing').innerHTML = '<div id="ings"></div><button class="btn add" data-act="addIng">+ Bahan</button>';
+  bind($('#drink'));
+  renderIngs(); renderMenus();
+}
+function renderIngs(){
+  $('#ings').innerHTML = S.ings.map((g, i) =>
+    '<div class="it"><div class="top">' + TXT('Nama bahan', 'ings.' + i + '.n') +
+    '<button class="x" data-act="delIng" data-i="' + i + '" aria-label="Hapus bahan">✕</button></div>' +
+    (g.auto ? '<b data-out="ia.' + i + '"></b>' :
+      '<div class="three">' + F('Harga (Rp)', 'ings.' + i + '.harga') + F('Beli (jumlah)', 'ings.' + i + '.qty') +
+      '<div class="fld"><div class="fl"><label for="' + idOf('ings.' + i + '.unit') + '">Satuan</label></div><select id="' + idOf('ings.' + i + '.unit') + '" data-path="ings.' + i + '.unit" data-str><option>g</option><option>ml</option><option>pcs</option></select></div></div>') +
+    (g.link ? '<div class="chk"><label><input type="checkbox" data-path="ings.' + i + '.auto" data-re="ings"> Kopi sangrai sendiri</label>' + INFO('Harga kopi di resep mengikuti hasil tab Sangrai, tanpa diisi manual.') + '</div>' : '') +
+    '<span class="sm" data-out="ic.' + i + '"></span></div>').join('');
+  bind($('#ings'));
+}
+function renderMenus(){
+  $('#menus').innerHTML = S.menus.map((m, i) =>
+    '<button type="button" class="mi" data-menu="' + i + '"><span class="mt"><b data-out="mn.' + i + '"></b><small>Modal <span data-out="m.h.' + i + '"></span></small></span>' +
+    '<span class="mp" data-out="m.j.' + i + '"></span></button>').join('');
+}
+function renderMenuSheet(){
+  const i = cur, m = S.menus[i];
+  if (!m){ closeSheets(); return; }
+  $('#sb-menu').innerHTML =
+    '<div class="res"><div><small>Modal</small><b data-out="m.h.' + i + '"></b></div><div><small>Jual</small><b data-out="m.j.' + i + '"></b></div><div><small>Laba</small><b data-out="m.l.' + i + '"></b></div></div>' +
+    '<span class="sm" data-out="m.m.' + i + '"></span><div style="height:14px"></div>' +
+    TXT('Nama menu', 'menus.' + i + '.n') + '<div class="sec">Resep</div>' +
+    m.rec.map((r, j) =>
+      '<div class="it"><div class="rr"><select aria-label="Bahan" data-path="menus.' + i + '.rec.' + j + '.i">' +
+      S.ings.map(x => '<option value="' + x.id + '">' + esc(x.n) + '</option>').join('') + '</select>' +
+      '<input ' + NUM + ' aria-label="Takaran" data-path="menus.' + i + '.rec.' + j + '.q">' +
+      '<button class="x" data-act="delRec" data-i="' + i + '" data-j="' + j + '" aria-label="Hapus dari resep">✕</button></div>' +
+      '<span class="sm" data-out="rc.' + i + '.' + j + '"></span></div>').join('') +
+    '<button class="btn add" data-act="addRec" data-i="' + i + '">+ Bahan</button>' +
+    '<div style="height:14px"></div>' + F('Harga jual manual (kosong = otomatis)', 'menus.' + i + '.jual', '', 'data-opt') +
+    '<button class="btn del add" data-act="delMenu" data-i="' + i + '" style="margin-top:20px">Hapus menu</button>';
+  bind($('#sb-menu'));
+  calc();
+}
+
+/* ---------- pengaturan ---------- */
+function buildSet(){
+  $('#sb-set').innerHTML =
+    '<div class="sec">Cara hitung harga' + '</div>' +
+    '<div style="display:flex;align-items:center;gap:8px"><div style="flex:1">' + seg('mode', [['markup', 'Markup'], ['margin', 'Margin']], false, true) + '</div>' +
+    INFO('Markup: modal ditambah persen. Margin: persen dari harga jual. Contoh modal 8.050 dengan 40% jadi 11.270 (markup) atau sekitar 13.417 (margin).') + '</div>' +
+    '<div class="sec">Pembulatan ke atas</div>' + seg('step', [[100, '100'], [500, '500'], [1000, '1.000'], [0, 'Tidak']], true, true) +
+    '<div class="sec">Cadangan <span style="font-weight:600;color:#5E4B3F" data-out="bkinfo"></span> ' +
+      INFO('Data tersimpan di browser perangkat ini dan bisa hilang kalau browser dibersihkan atau perangkat rusak. Simpan cadangan rutin, lalu salin ke flashdisk atau kirim ke WhatsApp sendiri.') + '</div>' +
+    '<div class="row2"><button class="btn main" data-act="export">Simpan</button>' +
+    '<label class="btn" style="display:flex;align-items:center;justify-content:center;cursor:pointer">Muat<input type="file" id="imp" accept=".json,application/json" style="display:none"></label></div>' +
+    '<button class="btn del add" data-act="reset" style="margin-top:24px">Kembalikan ke contoh</button>';
+  $('#imp').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try { const o = JSON.parse(rd.result); if (!valid(o)) throw 0; S = o; buildAll(); alert('Cadangan dimuat.'); }
+      catch(err){ alert('File cadangan tidak sesuai.'); }
+    };
+    rd.readAsText(f);
+  });
+}
+
+/* ---------- hitung dan tampilkan ---------- */
+function calc(){
+  const r = S.roast;
+  R = roastCalc(r);
+  out('lblm', S.mode === 'margin' ? 'Margin (% dari harga jual)' : 'Markup (% dari modal)');
+  $$('[data-seg]').forEach(box => $$('button', box).forEach(b => b.setAttribute('aria-pressed', String(String(getP(box.dataset.seg)) === b.dataset.v))));
+  let warn = '';
+  if (!R){
+    $('#sHpp').textContent = '—'; $('#sJual').textContent = '—';
+    warn = 'Cek isian: target, kapasitas mesin, dan susut';
+  } else {
+    if (Math.abs(R.pctSum - 100) > 0.01) warn = 'Komposisi biji ' + num(R.pctSum, 0) + '%, harus 100%';
+    const jualKg = roundUp(price(R.hppKg, r.margin, S.mode), S.step);
+    $('#sHpp').textContent = rp(R.hppKg); $('#sJual').textContent = rp(jualKg);
+    R.beans.forEach((b, i) => { out('bn.' + i, (r.beans[i].n || 'Biji') + ' · ' + num(b.kg) + ' kg'); out('bu.' + i, rp(b.cost)); });
+    const parts = { green: R.green + r.ongkir, gas: R.gas, listrik: R.listrik, kerja: R.kerja, overhead: R.overhead };
+    Object.keys(parts).forEach(k => {
+      out('c.' + k, rp(parts[k]));
+      const bar = $('[data-bar="' + k + '"]'); if (bar) bar.style.width = (R.total > 0 ? parts[k] / R.total * 100 : 0).toFixed(1) + '%';
+    });
+    out('c.info', 'Butuh green bean ' + num(R.buy) + ' kg · ' + R.batches + ' batch · ' + Math.floor(R.minutes / 60) + ' jam ' + Math.round(R.minutes % 60) + ' menit · total ' + rp(R.total));
+    r.packs.forEach((p, i) => {
+      const h = R.hppKg * p.g / 1000 + p.k;
+      out('p.g.' + i, String(p.g)); out('p.j.' + i, rp(roundUp(price(h, r.margin, S.mode), S.step)));
+    });
+  }
+  $('#warnRoast').textContent = warn;
+  $('#warnSusut').textContent = (r.susut < 16 || r.susut > 18) ? 'Susut ' + String(r.susut).replace('.', ',') + '% di luar normal (16–18%)' : '';
+  /* minuman */
+  const mres = [];
+  const dwarn = [];
+  const unitCost = g => {
+    if (g.auto){ if (!R){ dwarn.push('Modal sangrai belum bisa dihitung'); return 0; } return R.hppKg / 1000; }
+    return g.qty > 0 ? g.harga / g.qty : 0;
+  };
+  S.ings.forEach((g, i) => {
+    if (g.auto) out('ia.' + i, R ? 'Otomatis: ' + rp(R.hppKg) + ' / kg' : '—');
+    out('ic.' + i, (g.qty > 0 || g.auto) ? 'Rp' + num(unitCost(g)) + ' per ' + g.unit : '—');
+    if (!g.auto && !(g.qty > 0)) dwarn.push('Jumlah beli "' + g.n + '" harus lebih dari 0');
+  });
+  out('a.ings', S.ings.length + ' bahan');
+  S.menus.forEach((m, i) => {
+    let hpp = 0;
+    m.rec.forEach((rc, j) => {
+      const g = S.ings.find(x => x.id === rc.i);
+      const c = g ? unitCost(g) * rc.q : 0;
+      hpp += c; out('rc.' + i + '.' + j, (g ? g.unit + ' · ' : '') + rp(c));
+    });
+    const auto = roundUp(price(hpp, S.dmargin, S.mode), S.step);
+    const jual = m.jual > 0 ? m.jual : auto;
+    mres.push({ n: m.n || 'Menu', hpp, jual, manual: m.jual > 0 });
+    out('mn.' + i, m.n || 'Menu'); out('m.h.' + i, rp(hpp)); out('m.j.' + i, rp(jual)); out('m.l.' + i, rp(jual - hpp));
+    out('m.m.' + i, jual > 0 ? 'Margin ' + num((jual - hpp) / jual * 100, 1) + '% · Markup ' + (hpp > 0 ? num((jual - hpp) / hpp * 100, 1) + '%' : '—') : '');
+    const ph = $('[data-path="menus.' + i + '.jual"]'); if (ph) ph.placeholder = 'Otomatis ' + rp(auto);
+  });
+  $('#warnDrink').textContent = Array.from(new Set(dwarn)).join(' · ');
+  const old = !S.lastBackup || (Date.now() - S.lastBackup) > 7 * 864e5;
+  $('#dot').classList.toggle('on', old);
+  out('bkinfo', S.lastBackup ? '· terakhir ' + new Date(S.lastBackup).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : '· belum pernah');
+  $('#note-roast').textContent = noteRoast();
+  $('#note-drink').textContent = noteDrink(mres);
+  save();
+}
+
+/* ---------- catatan kesimpulan ---------- */
+const tgl = () => new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+const kg = n => String(+Number(n).toFixed(2)).replace('.', ',');
+function noteRoast(){
+  const r = S.roast;
+  if (!R) return 'Isian belum lengkap, hasil belum bisa dihitung.';
+  const jualKg = roundUp(price(R.hppKg, r.margin, S.mode), S.step);
+  const mm = S.mode === 'margin' ? 'margin' : 'markup';
+  const lines = [
+    'KESIMPULAN SANGRAI · ' + tgl(),
+    (r.name || 'Blend') + ': target ' + kg(r.target) + ' kg, susut ' + kg(r.susut) + '%',
+    'Butuh green bean ' + kg(R.buy) + ' kg:'
+  ];
+  r.beans.forEach((b, i) => lines.push('- ' + (b.n || 'Biji') + ' (' + kg(b.pct) + '%): ' + kg(R.beans[i].kg) + ' kg = ' + rp(R.beans[i].cost)));
+  lines.push('', 'Biaya',
+    'Green bean + ongkir: ' + rp(R.green + r.ongkir), 'Gas: ' + rp(R.gas), 'Listrik: ' + rp(R.listrik),
+    'Tenaga kerja: ' + rp(R.kerja), 'Overhead: ' + rp(R.overhead), 'Total: ' + rp(R.total), '',
+    'Modal per kg: ' + rp(R.hppKg),
+    'Harga jual per kg: ' + rp(jualKg) + ' (' + mm + ' ' + kg(r.margin) + '%)',
+    'Per kemasan: ' + r.packs.map(p => kg(p.g) + ' g ' + rp(roundUp(price(R.hppKg * p.g / 1000 + p.k, r.margin, S.mode), S.step))).join(', '));
+  return lines.join('\n');
+}
+function noteDrink(mres){
+  const mm = S.mode === 'margin' ? 'Margin' : 'Markup';
+  const lines = ['KESIMPULAN HARGA MINUMAN · ' + tgl()];
+  mres.forEach(m => lines.push('- ' + m.n + ': modal ' + rp(m.hpp) + ', jual ' + rp(m.jual) + (m.manual ? ' (harga manual)' : '') + ', laba ' + rp(m.jual - m.hpp)));
+  lines.push('', mm + ' ' + kg(S.dmargin) + '%, ' + (S.step > 0 ? 'dibulatkan ke atas Rp' + S.step : 'tanpa pembulatan') + '.');
+  if (S.ings.some(g => g.auto) && R) lines.push('Kopi memakai modal sangrai sendiri (' + rp(R.hppKg) + ' per kg).');
+  return lines.join('\n');
+}
+function copyText(t){
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select(); let ok = false;
+    try { ok = document.execCommand('copy'); } catch(e){}
+    ta.remove(); return ok;
+  };
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(() => true, () => fallback());
+  return Promise.resolve(fallback());
+}
+
+/* ---------- jendela (sheet) ---------- */
+function openSheet(id){
+  closeSheets();
+  $('#' + id).hidden = false; $('#veil').hidden = false; document.body.classList.add('lock'); $('#' + id).scrollTop = 0;
+}
+function closeSheets(){
+  $$('.sheet').forEach(s => { s.hidden = true; });
+  $('#veil').hidden = true; document.body.classList.remove('lock');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheets(); });
+$('#veil').addEventListener('click', closeSheets);
+
+/* ---------- aksi ---------- */
+function nextId(){ return S.ings.reduce((a, g) => Math.max(a, g.id), 0) + 1; }
+let tipTimer;
+function showTip(t){ const el = $('#tip'); el.textContent = t; el.classList.add('on'); clearTimeout(tipTimer); tipTimer = setTimeout(() => el.classList.remove('on'), 7000); }
+document.addEventListener('click', e => {
+  const T = sel => e.target.closest(sel);
+  let el;
+  if ((el = T('[data-tip]'))){ showTip(el.dataset.tip); return; }
+  $('#tip').classList.remove('on');
+  if ((el = T('[data-seg]')) && T('button')){
+    const b = T('button'); let v = b.dataset.v; if (el.hasAttribute('data-num')) v = +v;
+    setP(el.dataset.seg, v);
+    calc(); return;
+  }
+  if ((el = T('[data-stp]'))){
+    const p = el.dataset.stp; let v = Math.max(0, (+getP(p) || 0) + (+el.dataset.d));
+    if (p === 'roast.susut') v = Math.min(99, v);
+    setP(p, v); const inp = $('[data-path="' + p + '"]'); if (inp) inp.value = v; calc(); return;
+  }
+  if ((el = T('[data-open]'))){ openSheet(el.dataset.open); return; }
+  if (T('[data-close]')){ closeSheets(); return; }
+  if ((el = T('[data-menu]'))){ cur = +el.dataset.menu; renderMenuSheet(); openSheet('sh-menu'); return; }
+  const b = T('[data-act]'); if (!b) return;
+  const i = +b.dataset.i, j = +b.dataset.j;
+  switch (b.dataset.act){
+    case 'addBean': S.roast.beans.push({ n: 'Biji baru', kg: 100000, pct: 0 }); renderBeans(); break;
+    case 'delBean': S.roast.beans.splice(i, 1); renderBeans(); break;
+    case 'addIng': S.ings.push({ id: nextId(), n: 'Bahan baru', harga: 0, qty: 1, unit: 'g', auto: false }); renderIngs(); break;
+    case 'delIng': {
+      const id = S.ings[i].id;
+      if (!confirm('Hapus "' + S.ings[i].n + '"? Bahan ini juga hilang dari resep.')) return;
+      S.ings.splice(i, 1); S.menus.forEach(m => { m.rec = m.rec.filter(r => r.i !== id); });
+      renderIngs(); break;
+    }
+    case 'addMenu':
+      if (!S.ings.length){ alert('Tambah bahan dulu.'); return; }
+      S.menus.push({ n: 'Menu baru', jual: '', rec: [ { i: S.ings[0].id, q: 0 } ] });
+      renderMenus(); cur = S.menus.length - 1; renderMenuSheet(); openSheet('sh-menu'); return;
+    case 'delMenu':
+      if (!confirm('Hapus menu "' + S.menus[i].n + '"?')) return;
+      S.menus.splice(i, 1); closeSheets(); renderMenus(); break;
+    case 'addRec': if (!S.ings.length){ alert('Tambah bahan dulu.'); return; } S.menus[i].rec.push({ i: S.ings[0].id, q: 0 }); renderMenuSheet(); return;
+    case 'delRec': S.menus[i].rec.splice(j, 1); renderMenuSheet(); return;
+    case 'export': {
+      S.lastBackup = Date.now(); save();
+      const json = JSON.stringify(S, null, 1);
+      const fname = 'cadangan-hpp-' + new Date().toISOString().slice(0, 10) + '.json';
+      if (NAT){
+        NAT.shareFile(fname, json).catch(err => { if (!/cancel/i.test(String((err && err.message) || err))) showTip('Gagal membuka menu bagikan.'); });
+        break;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+      a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove(); break;
+    }
+    case 'copy': copyText($('#note-' + b.dataset.note).textContent).then(ok => showTip(ok ? 'Catatan disalin.' : 'Gagal menyalin. Tekan lama pada catatan lalu pilih salin.')); return;
+    case 'wa': {
+      const txt = $('#note-' + b.dataset.note).textContent;
+      if (NAT) NAT.shareText(txt).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+      return;
+    }
+    case 'reset': if (!confirm('Semua isian diganti data contoh. Lanjut?')) return; S = def(); closeSheets(); buildAll(); return;
+  }
+  calc();
+});
+function goTab(id){
+  $$('.tabs [data-tab]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.tab === id)));
+  ['roast', 'drink'].forEach(s => { $('#' + s).hidden = s !== id; });
+  $('#bar').hidden = id !== 'roast';
+  window.scrollTo(0, 0);
+}
+$$('.tabs [data-tab]').forEach(b => b.addEventListener('click', () => goTab(b.dataset.tab)));
+function buildAll(){ buildRoast(); buildDrink(); buildSet(); calc(); }
+buildAll();
+/* tombol back Android: tutup jendela, lalu kembali ke tab Sangrai, lalu minimalkan aplikasi */
+if (NAT) NAT.onBack(() => {
+  if (!$('#veil').hidden) closeSheets();
+  else if (!$('#drink').hidden) goTab('roast');
+  else NAT.minimize();
+});
+</script>
+</body>
+</html>
