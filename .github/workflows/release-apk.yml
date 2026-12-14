@@ -47,7 +47,7 @@ jobs:
         run: |
           test -n "$HPP_KEYSTORE_BASE64" || { echo "Secret HPP_KEYSTORE_BASE64 belum diatur."; exit 1; }
           mkdir -p keystore
-          echo "$HPP_KEYSTORE_BASE64" | base64 --decode > keystore/hpp.keystore
+          printf '%s' "$HPP_KEYSTORE_BASE64" | base64 --decode > keystore/hpp.keystore
 
       - name: Build APK rilis
         working-directory: android
